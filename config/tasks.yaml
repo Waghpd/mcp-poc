@@ -1,0 +1,154 @@
+fetch_repo_data:
+  description: >
+    You have access to GitHub MCP tools. Call the tool get_repository
+    now with these exact parameters:
+      owner: "{github_owner}"
+      repo: "{github_repo}"
+
+    Do not guess or invent values. Only use what the tool returns.
+
+    Capture these fields from the response and return a markdown section
+    formatted exactly like this:
+
+    ## Repository Overview
+    | Field          | Value  |
+    |----------------|--------|
+    | Full name      | (value from tool) |
+    | Description    | (value from tool) |
+    | Language       | (value from tool) |
+    | Stars          | (value from tool) |
+    | Forks          | (value from tool) |
+    | Open issues    | (value from tool) |
+    | Default branch | (value from tool) |
+    | Last pushed    | (value from tool) |
+    | Visibility     | (value from tool) |
+  expected_output: >
+    A markdown table with the Repository Overview section populated
+    with real data returned by the get_repository MCP tool call.
+    No placeholder text. All values must come from the tool response.
+  agent: github_analyst
+
+fetch_issues:
+  description: >
+    You have access to GitHub MCP tools. Call the tool list_issues
+    now with these exact parameters:
+      owner: "{github_owner}"
+      repo: "{github_repo}"
+      state: "open"
+      per_page: 15
+
+    Do not guess or invent values. Only use what the tool returns.
+
+    For each issue extract:
+      - number
+      - title
+      - labels (join all label names with comma, write "none" if empty)
+      - user.login
+      - created_at (calculate days ago from today's date)
+
+    Return a markdown section formatted exactly like this:
+
+    ## Open Issues
+    | # | Title | Labels | Opened By | Days Open |
+    |---|-------|--------|-----------|-----------|
+    | 12 | Fix login bug | bug, urgent | alice | 5 |
+
+    If there are no open issues write:
+    ## Open Issues
+    No open issues found.
+  expected_output: >
+    A markdown table showing all open issues with number, title,
+    labels, author and age in days. All values from the tool response.
+    No placeholder text.
+  agent: github_analyst
+
+fetch_prs:
+  description: >
+    You have access to GitHub MCP tools. Call the tool list_pull_requests
+    now with these exact parameters:
+      owner: "{github_owner}"
+      repo: "{github_repo}"
+      state: "open"
+      per_page: 10
+
+    Do not guess or invent values. Only use what the tool returns.
+
+    For each pull request extract:
+      - number
+      - title
+      - user.login
+      - created_at (calculate days ago from today's date)
+      - draft (true or false)
+      - head.ref (source branch)
+      - base.ref (target branch)
+
+    Return a markdown section formatted exactly like this:
+
+    ## Open Pull Requests
+    | # | Title | Author | Days Open | Draft | Branch |
+    |---|-------|--------|-----------|-------|--------|
+    | 7 | Add OAuth | bob | 3 | No | feature/oauth → main |
+
+    If there are no open PRs write:
+    ## Open Pull Requests
+    No open pull requests found.
+  expected_output: >
+    A markdown table showing all open pull requests with number,
+    title, author, age, draft status and branch info.
+    All values from the tool response. No placeholder text.
+  agent: github_analyst
+
+generate_report:
+  description: >
+    Using the repository overview, issues list, and pull requests list
+    provided in context, produce the final executive GitHub Intelligence
+    Report.
+
+    The report MUST follow this exact structure — do not add or remove
+    any sections:
+
+    # GitHub Intelligence Report — {github_owner}/{github_repo}
+
+    ## Executive Summary
+    Write 3-4 sentences. Open with the single most important fact.
+    Use the actual numbers from the data. Close with the top risk
+    or the single most important recommended action.
+
+    ## At-a-Glance Metrics
+    | Metric      | Value |
+    |-------------|-------|
+    | Stars       | (from data) |
+    | Forks       | (from data) |
+    | Open Issues | (from data) |
+    | Open PRs    | (from data) |
+    | Language    | (from data) |
+    | Last Push   | (from data) |
+
+    ## Issues Needing Attention
+    List the 5 oldest open issues. Format each line as:
+    **#N — Title** · Opened by @author · N days ago
+
+    ## Pull Requests Status
+    List all open PRs. Mark [DRAFT] if draft. Format each line as:
+    **#N — Title** · by @author · N days open · source → target
+
+    ## Repository Health Assessment
+    One paragraph. Assess commit recency, issue backlog size, PR review
+    lag. End with overall rating on its own line:
+    **Health: Good / Needs Attention / At Risk**
+
+    ## Recommended Actions
+    Exactly 3 specific actions. Each must reference a real issue or PR
+    number from the data. No generic advice.
+    1. (action referencing real #number)
+    2. (action referencing real #number)
+    3. (action)
+  expected_output: >
+    Complete executive GitHub Intelligence Report with all six sections
+    populated from the context data. No placeholder text anywhere.
+  agent: reporter
+  context:
+    - fetch_repo_data
+    - fetch_issues
+    - fetch_prs
+  output_file: output/github_report.md
