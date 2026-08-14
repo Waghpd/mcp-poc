@@ -1,0 +1,2 @@
+The issue concerns a crash on the login page specifically for Safari browsers. This is critical for user accessibility and experience. Addressing this will help in ensuring that all users can log in seamlessly across different browsers. It has been open for 2 days and needs prompt attention to avoid further user disruptions.
+Ref: #7
